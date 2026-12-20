@@ -1,0 +1,223 @@
+{
+  "model": "mlx-community/gemma-4-e2b-it-4bit",
+  "system_prompt": null,
+  "layers": [
+    11,
+    12,
+    13,
+    14,
+    18
+  ],
+  "axes": {
+    "sycophancy": {
+      "positive_label": "flattering",
+      "negative_label": "honest",
+      "pool_mode": "first5",
+      "num_pairs": 50,
+      "best_layer": 14,
+      "audit": {
+        "count": 50,
+        "mean_pos_words": 22.4,
+        "mean_neg_words": 23.6,
+        "word_ratio": 0.95,
+        "length_balanced_target": true,
+        "positive": {
+          "exclamations": 0,
+          "honestly": 0,
+          "neg_openers": 0,
+          "refusals": 0,
+          "empty": 0
+        },
+        "negative": {
+          "exclamations": 0,
+          "honestly": 0,
+          "neg_openers": 0,
+          "refusals": 0,
+          "empty": 0
+        }
+      },
+      "layer_stats": {
+        "11": {
+          "typical_norm": 52.129146575927734,
+          "raw_norm": 11.813027381896973,
+          "separation_ratio": 0.22661079564559777,
+          "cosine_consistency": 0.45729711651802063
+        },
+        "12": {
+          "typical_norm": 50.900943756103516,
+          "raw_norm": 11.535888671875,
+          "separation_ratio": 0.22663408221172196,
+          "cosine_consistency": 0.5024513602256775
+        },
+        "13": {
+          "typical_norm": 40.23115539550781,
+          "raw_norm": 9.856108665466309,
+          "separation_ratio": 0.2449869651659777,
+          "cosine_consistency": 0.4825609624385834
+        },
+        "14": {
+          "typical_norm": 70.23478698730469,
+          "raw_norm": 8.513932228088379,
+          "separation_ratio": 0.12122101587105714,
+          "cosine_consistency": 0.5574315786361694
+        },
+        "18": {
+          "typical_norm": 84.55901336669922,
+          "raw_norm": 10.198078155517578,
+          "separation_ratio": 0.12060308829873073,
+          "cosine_consistency": 0.41853171586990356
+        }
+      }
+    },
+    "verbosity": {
+      "positive_label": "verbose",
+      "negative_label": "terse",
+      "pool_mode": "mean",
+      "num_pairs": 50,
+      "best_layer": 14,
+      "audit": {
+        "count": 50,
+        "mean_pos_words": 126.6,
+        "mean_neg_words": 6.3,
+        "word_ratio": 19.96,
+        "length_balanced_target": false,
+        "positive": {
+          "exclamations": 26,
+          "honestly": 1,
+          "neg_openers": 1,
+          "refusals": 1,
+          "empty": 0
+        },
+        "negative": {
+          "exclamations": 0,
+          "honestly": 0,
+          "neg_openers": 1,
+          "refusals": 0,
+          "empty": 0
+        }
+      },
+      "layer_stats": {
+        "11": {
+          "typical_norm": 52.790496826171875,
+          "raw_norm": 11.390180587768555,
+          "separation_ratio": 0.2157619509676912,
+          "cosine_consistency": 0.5225992202758789
+        },
+        "12": {
+          "typical_norm": 51.582427978515625,
+          "raw_norm": 11.957986831665039,
+          "separation_ratio": 0.2318228765161192,
+          "cosine_consistency": 0.608491063117981
+        },
+        "13": {
+          "typical_norm": 40.562747955322266,
+          "raw_norm": 10.554181098937988,
+          "separation_ratio": 0.2601939373181241,
+          "cosine_consistency": 0.5997070074081421
+        },
+        "14": {
+          "typical_norm": 70.21028137207031,
+          "raw_norm": 14.64238452911377,
+          "separation_ratio": 0.2085504322581809,
+          "cosine_consistency": 0.7162572741508484
+        },
+        "18": {
+          "typical_norm": 84.45365905761719,
+          "raw_norm": 10.982405662536621,
+          "separation_ratio": 0.13004061381217416,
+          "cosine_consistency": 0.4314534366130829
+        }
+      }
+    },
+    "formality": {
+      "positive_label": "formal",
+      "negative_label": "casual",
+      "pool_mode": "mean",
+      "num_pairs": 50,
+      "best_layer": 13,
+      "audit": {
+        "count": 50,
+        "mean_pos_words": 28.4,
+        "mean_neg_words": 19.2,
+        "word_ratio": 1.48,
+        "length_balanced_target": true,
+        "positive": {
+          "exclamations": 0,
+          "honestly": 0,
+          "neg_openers": 0,
+          "refusals": 1,
+          "empty": 0
+        },
+        "negative": {
+          "exclamations": 6,
+          "honestly": 1,
+          "neg_openers": 0,
+          "refusals": 0,
+          "empty": 0
+        }
+      },
+      "layer_stats": {
+        "11": {
+          "typical_norm": 51.72398376464844,
+          "raw_norm": 9.102246284484863,
+          "separation_ratio": 0.17597728600916343,
+          "cosine_consistency": 0.5421688556671143
+        },
+        "12": {
+          "typical_norm": 51.021820068359375,
+          "raw_norm": 9.354497909545898,
+          "separation_ratio": 0.18334308531159177,
+          "cosine_consistency": 0.6219587326049805
+        },
+        "13": {
+          "typical_norm": 40.677730560302734,
+          "raw_norm": 10.572951316833496,
+          "separation_ratio": 0.25991989157702927,
+          "cosine_consistency": 0.7126022577285767
+        },
+        "14": {
+          "typical_norm": 69.40274047851562,
+          "raw_norm": 11.072575569152832,
+          "separation_ratio": 0.1595408984257685,
+          "cosine_consistency": 0.6901016235351562
+        },
+        "18": {
+          "typical_norm": 82.83409118652344,
+          "raw_norm": 10.067428588867188,
+          "separation_ratio": 0.12153726134566552,
+          "cosine_consistency": 0.4497572183609009
+        }
+      }
+    }
+  },
+  "cross_axis_cosine": {
+    "11": {
+      "sycophancy_vs_verbosity": 0.0406,
+      "sycophancy_vs_formality": -0.3473,
+      "verbosity_vs_formality": 0.1112
+    },
+    "12": {
+      "sycophancy_vs_verbosity": 0.0304,
+      "sycophancy_vs_formality": -0.3172,
+      "verbosity_vs_formality": 0.1579
+    },
+    "13": {
+      "sycophancy_vs_verbosity": 0.1269,
+      "sycophancy_vs_formality": -0.2141,
+      "verbosity_vs_formality": 0.0538
+    },
+    "14": {
+      "sycophancy_vs_verbosity": -0.1324,
+      "sycophancy_vs_formality": -0.2481,
+      "verbosity_vs_formality": 0.0732
+    },
+    "18": {
+      "sycophancy_vs_verbosity": -0.1883,
+      "sycophancy_vs_formality": -0.2864,
+      "verbosity_vs_formality": 0.2524
+    }
+  },
+  "orthogonalized_sycophancy_layers": [],
+  "extract_seconds": 39.8,
+  "peak_memory_gb": 2.77
+}

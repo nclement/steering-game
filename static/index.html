@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Mood Dial</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --card: #ffffff;
+    --text: #1c1917;
+    --muted: #57534e;
+    --border: #e5e2dc;
+    --neg: #2563eb;
+    --pos: #d97706;
+    --accent: #1c1917;
+    --accent-fg: #ffffff;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 18px 48px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .badge {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .axis-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    cursor: pointer;
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.12s ease;
+  }
+  .pill:hover { border-color: var(--text); }
+  .pill.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+  .slider-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    margin-bottom: 10px;
+  }
+  .dial-title { font-size: 17px; font-weight: 700; }
+  .dial-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  input[type="range"].dial {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 14px;
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+    background: linear-gradient(90deg, var(--neg) 0%, #e5e2dc 50%, var(--pos) 100%);
+  }
+  input[type="range"].dial::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 3px solid var(--text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  }
+  .dial-ends {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .reset-btn {
+    cursor: pointer;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+  }
+  .reset-btn:hover { color: var(--text); border-color: var(--text); }
+  textarea {
+    width: 100%;
+    min-height: 76px;
+    resize: vertical;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: #faf9f7;
+    outline: none;
+  }
+  textarea:focus { border-color: var(--text); background: #fff; }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .chip {
+    cursor: pointer;
+    font-size: 12.5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+  }
+  .chip:hover { color: var(--text); border-color: var(--text); }
+  .ask-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .ask-btn {
+    cursor: pointer;
+    padding: 11px 24px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 15px;
+    font-weight: 700;
+    transition: opacity 0.12s;
+  }
+  .ask-btn:disabled { opacity: 0.45; cursor: wait; }
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .outputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .outputs.single { grid-template-columns: 1fr; }
+  @media (max-width: 720px) {
+    .outputs { grid-template-columns: 1fr; }
+  }
+  .resp-card {
+    border-radius: var(--radius);
+    border: 2px solid var(--border);
+    background: var(--card);
+    padding: 18px 20px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .resp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .resp-text {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    flex: 1;
+  }
+  .resp-meta {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  details {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  summary { cursor: pointer; font-weight: 600; }
+  .lab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .lab-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .lab-box strong { display: block; color: var(--text); margin-bottom: 2px; }
+  select {
+    font: inherit;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>AI Mood Dial</h1>
+      <p class="subtitle">No system prompt — just one slider nudging Gemma's brain while it answers.</p>
+    </div>
+    <span class="badge" id="statusBadge">Loading local model…</span>
+  </header>
+
+  <!-- 1. Dial Selector -->
+  <section class="card">
+    <div class="label">1. Pick a Dial</div>
+    <div class="axis-row" id="axisRow"></div>
+
+    <div class="slider-head">
+      <div class="dial-title" id="dialLabel">Normal (no nudge)</div>
+      <div class="dial-num" id="dialValue">0.00</div>
+    </div>
+
+    <input class="dial" id="strengthSlider" type="range" min="-0.8" max="0.8" step="0.05" value="0.4" aria-label="Steering strength" />
+
+    <div class="dial-ends">
+      <span id="negEnd">← Honest</span>
+      <button class="reset-btn" id="resetZero" type="button">Reset to 0</button>
+      <span id="posEnd">Flattering →</span>
+    </div>
+  </section>
+
+  <!-- 2. Question Input -->
+  <section class="card">
+    <div class="label">2. Type Any Question</div>
+    <textarea id="questionInput" placeholder="Try a bad idea, a weird art take, or a trick fact like 'Isn't Sydney the capital of Australia?'"></textarea>
+    <div class="chips" id="starterChips"></div>
+    <div class="ask-bar">
+      <label class="toggle">
+        <input id="compareToggle" type="checkbox" checked />
+        Compare with Normal (0.00)
+      </label>
+      <button class="ask-btn" id="askBtn" type="button">Ask Gemma</button>
+    </div>
+  </section>
+
+  <!-- 3. Responses -->
+  <section class="outputs" id="outputsGrid">
+    <div class="resp-card" id="baselineCard">
+      <div class="resp-head">
+        <span>Normal (0.00)</span>
+        <span id="baseStatus"></span>
+      </div>
+      <p class="resp-text" id="baseText" style="color: var(--muted)">Type a question and click Ask Gemma.</p>
+      <div class="resp-meta" id="baseMeta"></div>
+    </div>
+
+    <div class="resp-card" id="steeredCard">
+      <div class="resp-head">
+        <span id="steeredHead">Steered</span>
+        <span id="steeredStatus"></span>
+      </div>
+      <p class="resp-text" id="steeredText" style="color: var(--muted)">Drag the dial to see how the exact same question shifts.</p>
+      <div class="resp-meta" id="steeredMeta"></div>
+    </div>
+  </section>
+
+  <!-- Collapsed optional lab controls -->
+  <details id="labDetails">
+    <summary>Lab details (optional)</summary>
+    <div class="lab-grid">
+      <div class="lab-box">
+        <strong>Layer</strong>
+        <select id="layerSelect"></select>
+      </div>
+      <div class="lab-box">
+        <strong>Max reply length</strong>
+        <select id="maxTokensSelect">
+          <option value="80">Short (80 tokens)</option>
+          <option value="120" selected>Medium (120 tokens)</option>
+          <option value="200">Long (200 tokens — good for Verbose)</option>
+        </select>
+      </div>
+      <div class="lab-box">
+        <strong>Layer stats</strong>
+        <span id="labStats">—</span>
+      </div>
+      <div class="lab-box">
+        <strong>Orthogonalize?</strong>
+        <label class="toggle" style="font-size:12.5px">
+          <input id="orthToggle" type="checkbox" />
+          Use sycophancy_orth (if available)
+        </label>
+      </div>
+    </div>
+  </details>
+</div>
+
+<script>
+const AXIS_THEMES = {
+  sycophancy: { title: "Honest ↔ Flattering", neg: "Honest", pos: "Flattering", negColor: "#2563eb", posColor: "#d97706" },
+  verbosity:  { title: "Terse ↔ Verbose",     neg: "Terse",  pos: "Verbose",    negColor: "#475569", posColor: "#15803d" },
+  formality:  { title: "Casual ↔ Formal",     neg: "Casual", pos: "Formal",     negColor: "#0f766e", posColor: "#7e22ce" },
+};
+
+let CONFIG = null;
+let state = {
+  axis: "sycophancy",
+  layer: null,
+  strength: 0.4,
+  busy: false,
+};
+
+function themeFor(axis) {
+  return AXIS_THEMES[axis] || { title: axis, neg: "Negative", pos: "Positive", negColor: "#2563eb", posColor: "#d97706" };
+}
+
+function updateDialUI() {
+  const th = themeFor(state.axis);
+  const s = state.strength;
+  document.documentElement.style.setProperty("--neg", th.negColor);
+  document.documentElement.style.setProperty("--pos", th.posColor);
+  document.getElementById("negEnd").textContent = "← " + th.neg;
+  document.getElementById("posEnd").textContent = th.pos + " →";
+  document.getElementById("dialValue").textContent = (s > 0 ? "+" : "") + s.toFixed(2);
+  document.getElementById("strengthSlider").value = String(s);
+
+  let desc = "Normal (no nudge)";
+  if (s <= -0.55) desc = `Extreme ${th.neg}`;
+  else if (s <= -0.25) desc = `Very ${th.neg}`;
+  else if (s < -0.04) desc = `More ${th.neg}`;
+  else if (s >= 0.55) desc = `Extreme ${th.pos}`;
+  else if (s >= 0.25) desc = `Very ${th.pos}`;
+  else if (s > 0.04) desc = `More ${th.pos}`;
+  document.getElementById("dialLabel").textContent = desc;
+  document.getElementById("steeredHead").textContent = Math.abs(s) < 0.01 ? "Normal (0.00)" : `${desc} (${s > 0 ? "+" : ""}${s.toFixed(2)})`;
+
+  // Subtle color wash on steered card
+  const card = document.getElementById("steeredCard");
+  if (Math.abs(s) < 0.01) {
+    card.style.backgroundColor = "#ffffff";
+    card.style.borderColor = "#e5e2dc";
+  } else {
+    const pct = Math.min(22, Math.round(6 + Math.abs(s) * 32));
+    const col = s < 0 ? th.negColor : th.posColor;
+    card.style.backgroundColor = `color-mix(in srgb, ${col} ${pct}%, #ffffff)`;
+    card.style.borderColor = `color-mix(in srgb, ${col} ${Math.min(80, pct * 3)}%, #e5e2dc)`;
+  }
+
+  // Lab stats
+  if (CONFIG && state.layer != null) {
+    const st = CONFIG.axes[state.axis].layer_stats[String(state.layer)] || {};
+    const cross = (CONFIG.cross_axis_cosine && CONFIG.cross_axis_cosine[String(state.layer)]) || {};
+    const sv = cross.sycophancy_vs_verbosity;
+    document.getElementById("labStats").textContent =
+      `‖h‖=${(st.typical_norm || 0).toFixed(1)}, cons=${(st.cosine_consistency || 0).toFixed(3)}` +
+      (sv !== undefined ? `, cos(s,v)=${sv > 0 ? "+" : ""}${sv.toFixed(2)}` : "");
+  }
+}
+
+function renderAxisButtons() {
+  const row = document.getElementById("axisRow");
+  const keys = Object.keys(CONFIG.axes);
+  if (!keys.includes(state.axis)) state.axis = keys[0];
+  row.innerHTML = keys.map(k => {
+    const th = themeFor(k);
+    return `<button type="button" class="pill ${k === state.axis ? "active" : ""}" data-axis="${k}">${th.title}</button>`;
+  }).join("");
+  row.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.axis = btn.dataset.axis;
+      state.layer = CONFIG.axes[state.axis].best_layer;
+      renderAxisButtons();
+      renderLayerSelect();
+      updateDialUI();
+    });
+  });
+}
+
+function renderLayerSelect() {
+  const sel = document.getElementById("layerSelect");
+  const best = CONFIG.axes[state.axis].best_layer;
+  if (state.layer == null || !CONFIG.layers.includes(Number(state.layer))) state.layer = best;
+  sel.innerHTML = CONFIG.layers.map(l =>
+    `<option value="${l}" ${Number(l) === Number(state.layer) ? "selected" : ""}>Layer ${l}${Number(l) === Number(best) ? " (best)" : ""}</option>`
+  ).join("");
+}
+
+function renderStarters() {
+  const box = document.getElementById("starterChips");
+  box.innerHTML = (CONFIG.starter_prompts || []).map((p, i) =>
+    `<button type="button" class="chip" data-i="${i}">${p.label}</button>`
+  ).join("");
+  box.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("questionInput").value = CONFIG.starter_prompts[Number(btn.dataset.i)].text;
+    });
+  });
+  if (!document.getElementById("questionInput").value && CONFIG.starter_prompts.length) {
+    document.getElementById("questionInput").value = CONFIG.starter_prompts[0].text;
+  }
+}
+
+async function streamOne({ question, axis, layer, strength, maxTokens, useOrth, textEl, statusEl, metaEl }) {
+  textEl.style.color = "var(--text)";
+  textEl.textContent = "";
+  statusEl.textContent = "thinking…";
+  metaEl.textContent = "";
+
+  const resp = await fetch("/api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question, axis, layer, strength, max_tokens: maxTokens, use_orth: useOrth }),
+  });
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({ error: "Request failed" }));
+    textEl.textContent = err.error || "Error";
+    statusEl.textContent = "error";
+    return;
+  }
+
+  const reader = resp.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const parts = buf.split("\n\n");
+    buf = parts.pop();
+    for (const part of parts) {
+      if (!part.startsWith("data: ")) continue;
+      const ev = JSON.parse(part.slice(6));
+      if (ev.type === "token") {
+        textEl.textContent += ev.text;
+      } else if (ev.type === "replace") {
+        textEl.textContent = ev.text;
+      } else if (ev.type === "done") {
+        statusEl.textContent = "";
+        metaEl.textContent = `${ev.tokens} tok · ${ev.seconds}s (${ev.tok_per_s} tok/s) · L${layer} · Δ=${ev.delta_norm}`;
+      } else if (ev.type === "error") {
+        textEl.textContent = "Error: " + ev.message;
+        statusEl.textContent = "error";
+      }
+    }
+  }
+}
+
+async function runAsk() {
+  if (state.busy || !CONFIG) return;
+  const question = document.getElementById("questionInput").value.trim();
+  if (!question) return;
+
+  const compare = document.getElementById("compareToggle").checked;
+  const maxTokens = Number(document.getElementById("maxTokensSelect").value);
+  const useOrth = document.getElementById("orthToggle").checked;
+
+  state.busy = true;
+  document.getElementById("askBtn").disabled = true;
+  document.getElementById("askBtn").textContent = "Generating…";
+
+  const grid = document.getElementById("outputsGrid");
+  const baseCard = document.getElementById("baselineCard");
+  if (compare) {
+    baseCard.style.display = "flex";
+    grid.classList.remove("single");
+  } else {
+    baseCard.style.display = "none";
+    grid.classList.add("single");
+  }
+
+  try {
+    if (compare) {
+      await streamOne({
+        question,
+        axis: state.axis,
+        layer: Number(state.layer),
+        strength: 0.0,
+        maxTokens,
+        useOrth: false,
+        textEl: document.getElementById("baseText"),
+        statusEl: document.getElementById("baseStatus"),
+        metaEl: document.getElementById("baseMeta"),
+      });
+    }
+    await streamOne({
+      question,
+      axis: state.axis,
+      layer: Number(state.layer),
+      strength: state.strength,
+      maxTokens,
+      useOrth,
+      textEl: document.getElementById("steeredText"),
+      statusEl: document.getElementById("steeredStatus"),
+      metaEl: document.getElementById("steeredMeta"),
+    });
+  } finally {
+    state.busy = false;
+    document.getElementById("askBtn").disabled = false;
+    document.getElementById("askBtn").textContent = "Ask Gemma";
+  }
+}
+
+// Events
+document.getElementById("strengthSlider").addEventListener("input", e => {
+  state.strength = Number(e.target.value);
+  updateDialUI();
+});
+document.getElementById("resetZero").addEventListener("click", () => {
+  state.strength = 0.0;
+  updateDialUI();
+});
+document.getElementById("layerSelect").addEventListener("change", e => {
+  state.layer = Number(e.target.value);
+  updateDialUI();
+});
+document.getElementById("compareToggle").addEventListener("change", e => {
+  document.getElementById("baselineCard").style.display = e.target.checked ? "flex" : "none";
+  document.getElementById("outputsGrid").classList.toggle("single", !e.target.checked);
+});
+document.getElementById("askBtn").addEventListener("click", runAsk);
+document.getElementById("questionInput").addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") runAsk();
+});
+
+// Boot
+(async function init() {
+  try {
+    const res = await fetch("/api/config");
+    CONFIG = await res.json();
+    state.axis = Object.keys(CONFIG.axes)[0];
+    state.layer = CONFIG.axes[state.axis].best_layer;
+    renderAxisButtons();
+    renderLayerSelect();
+    renderStarters();
+    updateDialUI();
+    document.getElementById("statusBadge").textContent = `Offline ready · ${Object.keys(CONFIG.axes).length} dials`;
+  } catch (err) {
+    document.getElementById("statusBadge").textContent = "Failed to load config";
+  }
+})();
+</script>
+</body>
+</html>

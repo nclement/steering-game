@@ -1,0 +1,43 @@
+{
+  "model": "mlx-community/gemma-4-e2b-it-4bit",
+  "num_pairs": 50,
+  "layers": [
+    10,
+    14,
+    18,
+    21,
+    24
+  ],
+  "layer_stats": {
+    "10": {
+      "typical_norm": 59.38820266723633,
+      "raw_norm": 7.65475606918335,
+      "separation_ratio": 0.128893546620268,
+      "cosine_consistency": 0.5572842359542847
+    },
+    "14": {
+      "typical_norm": 68.50086975097656,
+      "raw_norm": 9.915000915527344,
+      "separation_ratio": 0.14474270110104687,
+      "cosine_consistency": 0.657085657119751
+    },
+    "18": {
+      "typical_norm": 82.45954895019531,
+      "raw_norm": 13.610635757446289,
+      "separation_ratio": 0.16505833382216253,
+      "cosine_consistency": 0.5227150917053223
+    },
+    "21": {
+      "typical_norm": 75.63935089111328,
+      "raw_norm": 11.321372985839844,
+      "separation_ratio": 0.14967570256039797,
+      "cosine_consistency": 0.5163210034370422
+    },
+    "24": {
+      "typical_norm": 85.86042022705078,
+      "raw_norm": 11.403963088989258,
+      "separation_ratio": 0.1328197912243199,
+      "cosine_consistency": 0.549251914024353
+    }
+  }
+}
